@@ -17,13 +17,16 @@ state, which keeps search transitions compact.
 
 Kociemba's two-phase search first brings the cube into the subgroup where
 corners are oriented, edges are oriented, and the four slice edges are in
-place. The second phase solves within that subgroup. The solver generates its
-pruning tables at runtime from its move and coordinate tables, so no large
+place. The second phase solves within that subgroup. Phase-one branches are
+enumerated by depth, and their phase-two searches resume across node slices.
+Move and pruning tables are generated once at runtime, so no large
 precomputed data files are needed.
 
-Each cube gets a deterministic node budget of 2,000,000. Search stops based on
-that budget and does not read the clock, making the run independent of timing
-measurements.
+The set shares a deterministic ceiling of 58,000,000 nodes, including a fixed
+startup warm-up and about 1.5 million nodes reserved. Three passes establish
+solutions, rotate improvement slices, then focus on answers of at least 18
+moves. Cubes retire at 15 moves or after two no-gain rounds. Search never
+reads the clock.
 
 ## Run it
 
@@ -39,7 +42,8 @@ node main.ts
 `/output`. The program reads each instance's `cube.txt` and writes its
 space-separated solution to `<output>/<instance>/solution.txt`.
 
-On the practice set, this solver scores **715,552**, above the house two-phase
-baseline score of **564,967**.
+On the practice set, this solver scores **767,114**, above the house two-phase
+baseline score of **564,967**. All ten answers pass the official checker;
+two full runs produced byte-identical solutions.
 
 MIT licensed; see [LICENSE](LICENSE).

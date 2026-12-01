@@ -298,6 +298,7 @@ const IS_P2 = new Uint8Array(18);
 for (const m of P2_MOVES) IS_P2[m] = 1;
 const P1_ALLOWED: number[][] = [];
 const P2_ALLOWED: number[][] = [];
+const P1_OPPOSITE_ROOT = [9, 10, 11, 12, 13, 14, 15, 16, 17, 0, 1, 2, 3, 4, 5, 6, 7, 8];
 for (let previous = 0; previous <= 6; previous++) {
   const a: number[] = [], b: number[] = [];
   for (let m = 0; m < 18; m++) {
@@ -344,7 +345,7 @@ function productDistances(
   let head = 0, tail = 1;
   queue[0] = goal;
   distance[goal] = 0;
-  while (head < tail) {
+  while (head < tail && tail < distance.length) {
     const index = queue[head++];
     const ai = (index / nb) | 0;
     const bi = index - ai * nb;
@@ -584,17 +585,90 @@ interface Search {
   limit: number;
   best: number[] | null;
   p2Path: Int8Array;
-  p2End: number;
-  aborted: boolean;
 }
 
-function exhausted(search: Search): boolean {
-  return search.best !== null && search.nodes >= search.limit;
+/** A phase-2 attempt survives a slice boundary without discarding its branch. */
+class Phase2Cursor {
+  corners = new Uint16Array(20);
+  edges = new Uint16Array(20);
+  slices = new Uint8Array(20);
+  next = new Uint8Array(20);
+  path = new Int8Array(20);
+  depth = 0;
+  level = 0;
+  previous = 6;
+  active = false;
+  rootVisited = false;
+
+  start(corner: number, edge: number, slice: number, previous: number, tables: Tables): void {
+    this.corners[0] = corner;
+    this.edges[0] = edge;
+    this.slices[0] = slice;
+    this.previous = previous;
+    this.depth = phase2Bound(corner, edge, slice, tables);
+    this.level = 0;
+    this.next[0] = 0;
+    this.rootVisited = false;
+    this.active = true;
+  }
+
+  run(search: Search, ceiling: number, maximum: number): number {
+    const tables = search.tables;
+    while (this.depth <= maximum) {
+      if (search.nodes >= ceiling) return -1;
+      if (!this.rootVisited) {
+        this.rootVisited = true;
+        search.nodes++;
+        if (this.depth === 0) {
+          this.active = false;
+          return 0;
+        }
+      }
+      if (search.nodes >= ceiling) return -1;
+      while (this.level >= 0) {
+        const level = this.level;
+        const previous = level === 0 ? this.previous : (this.path[level - 1] / 3) | 0;
+        const allowed = P2_ALLOWED[previous];
+        if (this.next[level] >= allowed.length) {
+          this.level--;
+          continue;
+        }
+        const k = allowed[this.next[level]++];
+        const remaining = this.depth - level - 1;
+        const corner = tables.cp[this.corners[level] * 10 + k];
+        const slice = tables.sp[this.slices[level] * 10 + k];
+        if (tables.cpSp[corner * 24 + slice] > remaining) continue;
+        const edge = tables.ep[this.edges[level] * 10 + k];
+        if (tables.epSp[edge * 24 + slice] > remaining) continue;
+        if (tables.cpCombination[corner * 70 + tables.combination[edge]] > remaining) continue;
+        if (tables.epCombination[edge * 70 + tables.combination[corner]] > remaining) continue;
+        search.nodes++;
+        this.path[level] = P2_MOVES[k];
+        if (remaining === 0) {
+          search.p2Path.set(this.path);
+          this.active = false;
+          return this.depth;
+        }
+        this.level++;
+        this.corners[this.level] = corner;
+        this.edges[this.level] = edge;
+        this.slices[this.level] = slice;
+        this.next[this.level] = 0;
+        if (search.nodes >= ceiling) return -1;
+      }
+      this.depth++;
+      this.level = 0;
+      this.next[0] = 0;
+      this.rootVisited = false;
+    }
+    this.active = false;
+    return -1;
+  }
 }
 
 /**
  * Resumable IDA* at one phase-1 depth. Retaining the DFS stack lets all six
- * axes share the budget without restarting searches or repeating prefixes.
+ * variants share the budget without restarting searches or repeating prefixes.
  * Full permutations are reconstructed only at subgroup hits.
  */
 class Phase1Cursor {
@@ -628,11 +702,11 @@ class Phase1Cursor {
       }
     }
     const tables = search.tables;
+    if (search.nodes >= ceiling) return false;
     while (this.level >= 0) {
-      if (search.nodes >= ceiling || exhausted(search)) return false;
       const level = this.level;
       const previous = level === 0 ? 6 : (this.path[level - 1] / 3) | 0;
-      const allowed = P1_ALLOWED[previous];
+      const allowed = level === 0 && this.depth >= 11 && this.variant.inverse ? P1_OPPOSITE_ROOT : P1_ALLOWED[previous];
       if (this.next[level] >= allowed.length) {
         this.level--;
         continue;
@@ -658,35 +732,11 @@ class Phase1Cursor {
       this.flips[this.level] = f;
       this.slices[this.level] = s;
       this.next[this.level] = 0;
+      if (search.nodes >= ceiling) return false;
     }
     this.done = true;
     return false;
   }
-}
-
-function phase2Dfs(
-  cp: number, ep: number, sp: number, remaining: number,
-  previous: number, ply: number, search: Search,
-): boolean {
-  if (search.nodes >= search.p2End || exhausted(search)) {
-    search.aborted = true;
-    return false;
-  }
-  search.nodes++;
-  if (remaining === 0) return cp === 0 && ep === 0 && sp === 0;
-  const tables = search.tables;
-  const allowed = P2_ALLOWED[previous];
-  const cr = cp * 10, er = ep * 10, sr = sp * 10;
-  const nextRemaining = remaining - 1;
-  for (let i = 0; i < allowed.length; i++) {
-    const k = allowed[i];
-    const nc = tables.cp[cr + k], ne = tables.ep[er + k], ns = tables.sp[sr + k];
-    if (phase2Bound(nc, ne, ns, tables, nextRemaining) > nextRemaining) continue;
-    search.p2Path[ply] = P2_MOVES[k];
-    if (phase2Dfs(nc, ne, ns, nextRemaining, (P2_MOVES[k] / 3) | 0, ply + 1, search)) return true;
-    if (search.aborted) return false;
-  }
-  return false;
 }
 
 function recordSolution(cursor: Phase1Cursor, phase2Length: number, search: Search): void {
@@ -719,125 +769,130 @@ interface PermutationScratch {
   epNext: Uint8Array;
 }
 
-function completePhase1(
-  cursor: Phase1Cursor, search: Search, cap: number, scratch: PermutationScratch,
-): void {
-  const moves = getMoves();
-  let cp = scratch.cp, cpNext = scratch.cpNext;
-  let ep = scratch.ep, epNext = scratch.epNext;
-  cp.set(cursor.variant.cube.cp);
-  ep.set(cursor.variant.cube.ep);
-  for (let k = 0; k < cursor.depth; k++) {
-    const move = moves[cursor.path[k]];
-    for (let i = 0; i < 8; i++) cpNext[i] = cp[move.cp[i]];
-    for (let i = 0; i < 12; i++) epNext[i] = ep[move.ep[i]];
-    const cs = cp; cp = cpNext; cpNext = cs;
-    const es = ep; ep = epNext; epNext = es;
-  }
-  const corner = rankPermutation(cp, 8);
-  const edge = rankPermutation(ep, 8);
-  const slice = rankPermutation(ep, 4, 8, 8);
-  const lower = phase2Bound(corner, edge, slice, search.tables);
-  const maximum = search.best === null ? 18 : Math.min(18, search.best.length - cursor.depth - 1);
-  if (lower > maximum) return;
-  search.p2End = search.nodes + cap;
-  search.aborted = false;
-  // For the first feasibility result allow boundary cancellation. Subsequent
-  // searches use the canonical boundary and a strict improvement bound.
-  const previous = search.best === null || cursor.depth === 0 ? 6 : (cursor.path[cursor.depth - 1] / 3) | 0;
-  for (let depth = lower; depth <= maximum; depth++) {
-    if (phase2Dfs(corner, edge, slice, depth, previous, 0, search)) {
-      recordSolution(cursor, depth, search);
-      return;
-    }
-    if (search.aborted) return;
-  }
+/**
+ * Each axis enumerates phase-1 depths in order, including its minimum+2,
+ * before widening further. Each subgroup endpoint keeps its entire phase-2
+ * search until it completes or a better incumbent makes it unnecessary.
+ */
+interface AxisSearch {
+  cursor: Phase1Cursor;
+  completion: Phase2Cursor;
+  optimal: number;
+  done: boolean;
 }
 
 /**
- * Solve using deterministic node accounting, then spend the remaining budget
- * improving the answer across three subgroup axes and both search directions.
- *
- * A node is an entered DFS state, including subgroup and phase-2 states.
- * Generation of shared tables is not charged. As with an anytime solver, the
- * initial feasibility search finishes even if an unrealistically small budget
- * was supplied; once an answer exists, the node ceiling is strictly observed.
- * The caller's cube is never changed. No clocks or random choices are used.
+ * Persistent search across three subgroup axes and both search directions.
+ * A node is an entered DFS state. Every advance strictly observes its quota,
+ * including feasibility. Table generation is shared and fixed. No clocks or
+ * external entropy are used, and the caller's cube is never changed.
  */
-export function solveTwoPhase(c: Cube, nodeBudget: number): number[] {
-  if (isSolved(c)) return [];
-  if (!Number.isFinite(nodeBudget) || nodeBudget < 0) throw new Error("Expected a finite nonnegative node budget");
-  const tables = getTables();
-  const variants = makeVariants(c, tables);
-  const search: Search = {
-    tables, nodes: 0, limit: Math.floor(nodeBudget), best: null,
-    p2Path: new Int8Array(20), p2End: 0, aborted: false,
-  };
-  const scratch: PermutationScratch = {
+export class TwoPhaseSearch {
+  search: Search;
+  axes: AxisSearch[];
+  scratch: PermutationScratch = {
     cp: new Uint8Array(8), cpNext: new Uint8Array(8),
     ep: new Uint8Array(12), epNext: new Uint8Array(12),
   };
-  let bootstrap: Phase1Cursor | undefined;
-  // The phase-1 diameter is 12, and the phase-2 diameter is 18. Completing
-  // one subgroup hit provides a feasible answer before optimization begins.
-  for (let depth = variants[0].lower; depth <= 12 && search.best === null; depth++) {
-    const cursor = new Phase1Cursor(variants[0], depth);
-    while (cursor.nextLeaf(search, Infinity)) {
-      completePhase1(cursor, search, Infinity, scratch);
-      if (search.best !== null) {
-        bootstrap = cursor;
-        break;
-      }
-    }
-  }
-  if (search.best === null) throw new Error("Invalid cube or internal coordinate inconsistency");
-  if (exhausted(search)) return search.best;
+  nextAxis = 0;
+  done = false;
 
-  const tasks: Phase1Cursor[] = [];
-  // Longer first phases can have substantially shorter completions. Save
-  // every iterator so later rounds continue rather than repeat its prefix.
-  const maxDepth = Math.min(13, search.best.length - 1);
-  for (let depth = variants[0].lower; depth <= maxDepth; depth++) {
-    for (const variant of variants) {
-      if (variant.lower > depth) continue;
-      if (bootstrap && variant === bootstrap.variant && depth === bootstrap.depth) tasks.push(bootstrap);
-      else tasks.push(new Phase1Cursor(variant, depth));
-    }
+  constructor(c: Cube) {
+    const tables = getTables();
+    const variants = makeVariants(c, tables);
+    this.search = {
+      tables, nodes: 0, limit: 0, best: isSolved(c) ? [] : null,
+      p2Path: new Int8Array(20),
+    };
+    this.axes = variants.map(variant => ({
+      cursor: new Phase1Cursor(variant, variant.lower),
+      completion: new Phase2Cursor(), optimal: -1, done: false,
+    }));
+    if (isSolved(c)) this.done = true;
   }
-  let round = 0;
-  while (!exhausted(search)) {
-    let active = false;
-    for (const cursor of tasks) {
-      if (exhausted(search)) break;
-      if (cursor.done || cursor.depth >= search.best.length) continue;
-      active = true;
-      // Very long first phases leave only a tiny ball of acceptable G1
-      // endpoints. Visit them periodically, giving most effort to depths
-      // that still allow a seven-move (or longer) subgroup completion.
-      const preferredDepth = Math.max(10, Math.min(12, search.best.length - 7));
-      const excess = cursor.depth - preferredDepth;
-      if (excess > 0 && round % (1 << Math.min(4, excess * 2)) !== 0) continue;
-      // Short, resumable tranches avoid letting one hard subgroup endpoint
-      // consume the entire budget. Every decision depends only on node counts.
+
+  get nodes(): number { return this.search.nodes; }
+  get solution(): number[] {
+    if (this.search.best === null) throw new Error("Search has no feasible solution yet");
+    return this.search.best;
+  }
+
+  private startCompletion(axis: AxisSearch): void {
+    const cursor = axis.cursor;
+    const moves = getMoves();
+    let cp = this.scratch.cp, cpNext = this.scratch.cpNext;
+    let ep = this.scratch.ep, epNext = this.scratch.epNext;
+    cp.set(cursor.variant.cube.cp);
+    ep.set(cursor.variant.cube.ep);
+    for (let k = 0; k < cursor.depth; k++) {
+      const move = moves[cursor.path[k]];
+      for (let i = 0; i < 8; i++) cpNext[i] = cp[move.cp[i]];
+      for (let i = 0; i < 12; i++) epNext[i] = ep[move.ep[i]];
+      const cs = cp; cp = cpNext; cpNext = cs;
+      const es = ep; ep = epNext; epNext = es;
+    }
+    const previous = this.search.best === null || cursor.depth === 0 ? 6 : (cursor.path[cursor.depth - 1] / 3) | 0;
+    axis.completion.start(rankPermutation(cp, 8), rankPermutation(ep, 8),
+      rankPermutation(ep, 4, 8, 8), previous, this.search.tables);
+  }
+
+  advance(nodeQuota: number): number {
+    if (!Number.isFinite(nodeQuota) || nodeQuota < 0) throw new Error("Invalid node quota");
+    const search = this.search;
+    const before = search.nodes;
+    search.limit = before + Math.floor(nodeQuota);
+    while (search.nodes < search.limit && !this.done && (search.best === null || search.best.length > 15)) {
+      const axis = this.axes[this.nextAxis];
+      this.nextAxis = (this.nextAxis + 1) % this.axes.length;
+      if (axis.done) {
+        this.done = this.axes.every(a => a.done);
+        continue;
+      }
       const ceiling = Math.min(search.limit, search.nodes + 4096);
-      let leaves = 0;
-      while (leaves < 8 && search.nodes < ceiling && !exhausted(search)) {
-        if (!cursor.nextLeaf(search, ceiling)) break;
-        leaves++;
-        const cap = round < 2 ? 2048 : 8192;
-        completePhase1(cursor, search, cap, scratch);
+      while (search.nodes < ceiling && !axis.done) {
+        if (axis.completion.active) {
+          const maximum = search.best === null ? 18 : Math.min(18, search.best.length - axis.cursor.depth - 1);
+          const length = axis.completion.run(search, ceiling, maximum);
+          if (length >= 0) {
+            recordSolution(axis.cursor, length, search);
+            if (search.best !== null && search.best.length <= 15) break;
+          }
+          if (axis.completion.active) break;
+        } else if (axis.cursor.nextLeaf(search, ceiling)) {
+          if (axis.optimal < 0) axis.optimal = axis.cursor.depth;
+          this.startCompletion(axis);
+        } else if (axis.cursor.done) {
+          const depth = axis.cursor.depth + 1;
+          if (depth > 15 || (search.best !== null && depth >= search.best.length)) axis.done = true;
+          else axis.cursor = new Phase1Cursor(axis.cursor.variant, depth);
+        } else break;
       }
     }
-    if (!active) break;
-    round++;
+    return search.nodes - before;
   }
-  return search.best;
+}
+
+export function solveTwoPhase(c: Cube, nodeBudget: number): number[] {
+  const solver = new TwoPhaseSearch(c);
+  solver.advance(nodeBudget);
+  return solver.solution;
+}
+
+/** Fixed startup work; its state is discarded and its nodes are accounted. */
+export function warmUp(): number {
+  const cube = applyMoves(solvedCube(), [3, 0, 6, 13, 11, 16, 2, 7, 12, 4, 9, 15, 1, 8, 5, 10, 14, 17]);
+  const solver = new TwoPhaseSearch(cube);
+  const nodes = solver.advance(32_768);
+  if (solver.search.best !== null && !isSolved(applyMoves(cube, solver.solution))) {
+    throw new Error('Warm-up solution failed replay');
+  }
+  return nodes;
 }
 
 if (process.env.SOLVER_SELFTEST) {
-  // A fixed 32-bit LCG; no dependence on time, process state, or Math.random.
+  // A fixed integer recurrence generates the same test corpus on every run.
   let seed = 0x6d2b79f5;
-  const random = (): number => {
+  const nextTestValue = (): number => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     return seed;
   };
@@ -863,8 +918,8 @@ if (process.env.SOLVER_SELFTEST) {
     let previous = -1;
     for (let i = 0; i < length; i++) {
       let face: number;
-      do { face = (random() >>> 8) % 6; } while (face === previous);
-      const power = (random() >>> 8) % 3;
+      do { face = (nextTestValue() >>> 8) % 6; } while (face === previous);
+      const power = (nextTestValue() >>> 8) % 3;
       scramble.push(face * 3 + power);
       previous = face;
     }
