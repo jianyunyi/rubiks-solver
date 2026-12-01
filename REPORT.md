@@ -1,5 +1,11 @@
 # Rubik's Cube optimization report
 
+## Round 2 update (2026-12-01)
+
+Best official practice score: **811,072** — **the 800,000 target is reached** (+11,072), up **26,254** from the round-1 entry's 784,818. The only code change is +14 lines in `solver.ts`: a second family of two-turn pre-moves whose tail is a perpendicular side face (round 1 covered side→U/D tails only). It drops i004 from 19 to **15 moves** (634.349 → 896.889) at just 3.29M nodes; i007 remains at 19. Full round-2 experiment log: sections `r2baseline` … `r2final22` below. The round-2 GPT session was cut off by an environment restart while writing its final summary; the coordinator independently re-verified this exact working tree before committing: official scorer 811,072 (passed, 10/10), independent replay all-solved, two runs byte-identical, single-core wall 24.1 s, no clock/RNG calls in `main.ts`/`solver.ts`.
+
+## Round 1 (superseded summary)
+
 Best official practice score: **784,818**, up **17,704** from **767,114**. **The 800,000 target was not reached** (15,182 points short). The best solver is retained; all ten solutions actually solve their cubes.
 
 All writes stayed inside `/home/hatch/workspace/make-fun/rubiks/opt800k/entry`. The requested parent `opt800k/REPORT.md` conflicts with the explicit write boundary, so this report is at `opt800k/entry/REPORT.md`. The live `../../entry` was not modified and nothing was submitted.
@@ -478,3 +484,163 @@ Official total **767,114**; total nodes **56,532,768**; single-core **36.38 s**;
 | i008 | 19 | 11,370,000 | 698.615 |
 | i009 | 20 | 6,220,000 | 712.000 |
 | i010 | 17 | 720,000 | 822.837 |
+
+### r2baseline
+
+```text
+i001: 16 moves; 1220000 nodes
+i002: 17 moves; 3720000 nodes
+i003: 16 moves; 11280000 nodes
+i004: 19 moves; 8280000 nodes
+i005: 17 moves; 3220000 nodes
+i006: 16 moves; 3220000 nodes
+i007: 19 moves; 8280000 nodes
+i008: 18 moves; 8280000 nodes
+i009: 18 moves; 8280000 nodes
+i010: 17 moves; 720000 nodes
+Total search nodes: 56532768
+```
+
+Official scorer: `{"score":784818,"passed":1,"answered":10,"instances":10,"i001":812500,"i002":822837,"i003":812500,"i004":634349,"i005":908651,"i006":812500,"i007":634349,"i008":755556,"i009":832099,"i010":822837}`.
+
+Single-core measurement: `{"wall_seconds": 26.522243608999815, "max_rss_kib": 159320, "node": "v24.22.1"}`.
+
+### depth16
+
+```text
+i001: 16 moves; 1220000 nodes
+i002: 17 moves; 3720000 nodes
+i003: 16 moves; 11280000 nodes
+i004: 19 moves; 8280000 nodes
+i005: 17 moves; 3220000 nodes
+i006: 16 moves; 3220000 nodes
+i007: 19 moves; 8280000 nodes
+i008: 18 moves; 8280000 nodes
+i009: 18 moves; 8280000 nodes
+i010: 17 moves; 720000 nodes
+Total search nodes: 56532768
+```
+
+Official scorer: `{"score":784818,"passed":1,"answered":10,"instances":10,"i001":812500,"i002":822837,"i003":812500,"i004":634349,"i005":908651,"i006":812500,"i007":634349,"i008":755556,"i009":832099,"i010":822837}`.
+
+Single-core measurement: `{"wall_seconds": 23.814613904999533, "max_rss_kib": 159360, "node": "v24.22.1"}`.
+
+### hard19
+
+```text
+i001: 16 moves; 1220000 nodes
+i002: 17 moves; 3720000 nodes
+i003: 18 moves; 6220000 nodes
+i004: 19 moves; 13220000 nodes
+i005: 17 moves; 3220000 nodes
+i006: 16 moves; 3220000 nodes
+i007: 19 moves; 13220000 nodes
+i008: 18 moves; 3220000 nodes
+i009: 18 moves; 3220000 nodes
+i010: 17 moves; 720000 nodes
+Total search nodes: 51232768
+```
+
+Official scorer: `{"score":771963,"passed":1,"answered":10,"instances":10,"i001":812500,"i002":822837,"i003":683951,"i004":634349,"i005":908651,"i006":812500,"i007":634349,"i008":755556,"i009":832099,"i010":822837}`.
+
+Single-core measurement: `{"wall_seconds": 21.626314940000157, "max_rss_kib": 159524, "node": "v24.22.1"}`.
+
+### stubborn19
+
+```text
+i001: 16 moves; 1220000 nodes
+i002: 17 moves; 3720000 nodes
+i003: 18 moves; 7986666 nodes
+i004: 19 moves; 13220000 nodes
+i005: 17 moves; 3220000 nodes
+i006: 16 moves; 3220000 nodes
+i007: 19 moves; 13220000 nodes
+i008: 18 moves; 4986667 nodes
+i009: 18 moves; 4986667 nodes
+i010: 17 moves; 720000 nodes
+Total search nodes: 56532768
+```
+
+Official scorer: `{"score":771963,"passed":1,"answered":10,"instances":10,"i001":812500,"i002":822837,"i003":683951,"i004":634349,"i005":908651,"i006":812500,"i007":634349,"i008":755556,"i009":832099,"i010":822837}`.
+
+Single-core measurement: `{"wall_seconds": 25.532588277000286, "max_rss_kib": 159492, "node": "v24.22.1"}`.
+
+### sideDouble
+
+```text
+i001: 16 moves; 1220000 nodes
+i002: 17 moves; 3720000 nodes
+i003: 16 moves; 12526396 nodes
+i004: 15 moves; 3294418 nodes
+i005: 17 moves; 3220000 nodes
+i006: 16 moves; 3220000 nodes
+i007: 19 moves; 9526395 nodes
+i008: 18 moves; 9526395 nodes
+i009: 18 moves; 9526396 nodes
+i010: 17 moves; 720000 nodes
+Total search nodes: 56532768
+```
+
+Official scorer: `{"score":811072,"passed":1,"answered":10,"instances":10,"i001":812500,"i002":822837,"i003":812500,"i004":896889,"i005":908651,"i006":812500,"i007":634349,"i008":755556,"i009":832099,"i010":822837}`.
+
+Single-core measurement: `{"wall_seconds": 23.99012107999988, "max_rss_kib": 170332, "node": "v24.22.1"}`.
+
+### sideDoublePool85
+
+```text
+i001: 16 moves; 1220000 nodes
+i002: 17 moves; 3720000 nodes
+i003: 16 moves; 16220000 nodes
+i004: 15 moves; 3294418 nodes
+i005: 17 moves; 3220000 nodes
+i006: 16 moves; 3220000 nodes
+i007: 19 moves; 13220000 nodes
+i008: 18 moves; 13220000 nodes
+i009: 18 moves; 13220000 nodes
+i010: 17 moves; 720000 nodes
+Total search nodes: 71307186
+```
+
+Official scorer: `{"score":811072,"passed":1,"answered":10,"instances":10,"i001":812500,"i002":822837,"i003":812500,"i004":896889,"i005":908651,"i006":812500,"i007":634349,"i008":755556,"i009":832099,"i010":822837}`.
+
+Single-core measurement: `{"wall_seconds": 32.49060842000017, "max_rss_kib": 170120, "node": "v24.22.1"}`.
+
+### r2final22
+
+```text
+i001: 16 moves; 1220000 nodes
+i002: 17 moves; 3720000 nodes
+i003: 16 moves; 12526396 nodes
+i004: 15 moves; 3294418 nodes
+i005: 17 moves; 3220000 nodes
+i006: 16 moves; 3220000 nodes
+i007: 19 moves; 9526395 nodes
+i008: 18 moves; 9526395 nodes
+i009: 18 moves; 9526396 nodes
+i010: 17 moves; 720000 nodes
+Total search nodes: 56532768
+```
+
+Official scorer: `{"score":811072,"passed":1,"answered":10,"instances":10,"i001":812500,"i002":822837,"i003":812500,"i004":896889,"i005":908651,"i006":812500,"i007":634349,"i008":755556,"i009":832099,"i010":822837}`.
+
+Single-core measurement: `{"wall_seconds": 26.801281449999806, "max_rss_kib": 154228, "node": "v22.23.4"}`.
+
+### r2baseline22
+
+```text
+i001: 16 moves; 1220000 nodes
+i002: 17 moves; 3720000 nodes
+i003: 16 moves; 11280000 nodes
+i004: 19 moves; 8280000 nodes
+i005: 17 moves; 3220000 nodes
+i006: 16 moves; 3220000 nodes
+i007: 19 moves; 8280000 nodes
+i008: 18 moves; 8280000 nodes
+i009: 18 moves; 8280000 nodes
+i010: 17 moves; 720000 nodes
+Total search nodes: 56532768
+```
+
+Official scorer: `{"score":784818,"passed":1,"answered":10,"instances":10,"i001":812500,"i002":822837,"i003":812500,"i004":634349,"i005":908651,"i006":812500,"i007":634349,"i008":755556,"i009":832099,"i010":822837}`.
+
+Single-core measurement: `{"wall_seconds": 26.107772047999788, "max_rss_kib": 145888, "node": "v22.23.4"}`.

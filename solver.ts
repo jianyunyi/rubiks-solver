@@ -842,6 +842,20 @@ export class TwoPhaseSearch {
         for (const last of [0, 2, 9, 11]) addPreMoves(variant, [face, last]);
       }
     }
+    // Additional two-turn conjugates with perpendicular side-face tails.
+    // These complement the existing side-then-U/D set without changing the
+    // original six traversals or their phase-1 coordinates.
+    for (const variant of variants) {
+      for (const face of [3, 6, 12, 15]) {
+        const f = (face / 3) | 0;
+        const opposite = f === 1 ? 4 : f === 4 ? 1 : f === 2 ? 5 : 2;
+        const side = [3, 5, 6, 8, 12, 14, 15, 17].filter(m => {
+          const g = (m / 3) | 0;
+          return g !== f && g !== opposite;
+        });
+        for (const last of side) addPreMoves(variant, [face, last]);
+      }
+    }
     if (isSolved(c)) this.done = true;
   }
 
