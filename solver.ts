@@ -517,6 +517,8 @@ interface Variant {
   flip: number;
   slice: number;
   lower: number;
+  // Left pre-multiplication x*c changes a solution s into the original's s*x.
+  tail?: number[];
 }
 
 function makeVariants(c: Cube, tables: Tables): Variant[] {
@@ -667,7 +669,7 @@ class Phase2Cursor {
 }
 
 /**
- * Resumable IDA* at one phase-1 depth. Retaining the DFS stack lets all six
+ * Resumable IDA* at one phase-1 depth. Retaining the DFS stack lets the
  * variants share the budget without restarting searches or repeating prefixes.
  * Full permutations are reconstructed only at subgroup hits.
  */
@@ -703,36 +705,37 @@ class Phase1Cursor {
     }
     const tables = search.tables;
     if (search.nodes >= ceiling) return false;
-    while (this.level >= 0) {
+    scan: while (this.level >= 0) {
       const level = this.level;
       const previous = level === 0 ? 6 : (this.path[level - 1] / 3) | 0;
       const allowed = level === 0 && this.depth >= 11 && this.variant.inverse ? P1_OPPOSITE_ROOT : P1_ALLOWED[previous];
-      if (this.next[level] >= allowed.length) {
-        this.level--;
-        continue;
-      }
-      const move = allowed[this.next[level]++];
       const remaining = this.depth - level - 1;
-      // A final G1 move belongs in phase 2. Omitting it removes duplicate
-      // decompositions without excluding a canonical solution.
-      if (remaining === 0 && IS_P2[move]) continue;
-      const t = tables.twist[this.twists[level] * 18 + move];
-      const f = tables.flip[this.flips[level] * 18 + move];
-      const s = tables.slice[this.slices[level] * 18 + move];
-      const bound = phase1Bound(t, f, s, tables, remaining);
-      if (bound > remaining) continue;
-      // A G1-to-G1 excursion shorter than five moves can be replaced by
-      // G1 moves, so it cannot improve a canonical two-phase decomposition.
-      if (bound === 0 && remaining > 0 && remaining < 5) continue;
-      search.nodes++;
-      this.path[level] = move;
-      if (remaining === 0) return true;
-      this.level++;
-      this.twists[this.level] = t;
-      this.flips[this.level] = f;
-      this.slices[this.level] = s;
-      this.next[this.level] = 0;
-      if (search.nodes >= ceiling) return false;
+      const tr = this.twists[level] * 18;
+      const fr = this.flips[level] * 18;
+      const sr = this.slices[level] * 18;
+      while (this.next[level] < allowed.length) {
+        const move = allowed[this.next[level]++];
+        // A final G1 move belongs in phase 2.
+        if (remaining === 0 && IS_P2[move]) continue;
+        const t = tables.twist[tr + move];
+        const s = tables.slice[sr + move];
+        if (tables.twistSlice[t * 495 + s] > remaining) continue;
+        const f = tables.flip[fr + move];
+        if (tables.flipSlice[f * 495 + s] > remaining) continue;
+        if (tables.twistFlip[t * 2048 + f] > remaining) continue;
+        if (t === 0 && f === 0 && s === 0 && remaining > 0 && remaining < 5) continue;
+        search.nodes++;
+        this.path[level] = move;
+        if (remaining === 0) return true;
+        this.level++;
+        this.twists[this.level] = t;
+        this.flips[this.level] = f;
+        this.slices[this.level] = s;
+        this.next[this.level] = 0;
+        if (search.nodes >= ceiling) return false;
+        continue scan;
+      }
+      this.level--;
     }
     this.done = true;
     return false;
@@ -750,6 +753,7 @@ function recordSolution(cursor: Phase1Cursor, phase2Length: number, search: Sear
     const m = search.p2Path[i];
     moves.push(variant.back[(m / 3) | 0] * 3 + m % 3);
   }
+  if (variant.tail) for (const m of variant.tail) moves.push(variant.back[(m / 3) | 0] * 3 + m % 3);
   if (variant.inverse) {
     moves.reverse();
     for (let i = 0; i < moves.length; i++) {
@@ -778,11 +782,14 @@ interface AxisSearch {
   cursor: Phase1Cursor;
   completion: Phase2Cursor;
   optimal: number;
+  // Pre-moves whose first turns differ by a G1 half turn share a P1 tree.
+  partner?: Variant;
+  second?: boolean;
   done: boolean;
 }
 
 /**
- * Persistent search across three subgroup axes and both search directions.
+ * Persistent search across three subgroup axes, both directions, and pre-moves.
  * A node is an entered DFS state. Every advance strictly observes its quota,
  * including feasibility. Table generation is shared and fixed. No clocks or
  * external entropy are used, and the caller's cube is never changed.
@@ -795,6 +802,10 @@ export class TwoPhaseSearch {
     ep: new Uint8Array(12), epNext: new Uint8Array(12),
   };
   nextAxis = 0;
+  nextExtra = 6;
+  useExtra = false;
+  useDouble = false;
+  nextDouble = 30;
   done = false;
 
   constructor(c: Cube) {
@@ -808,6 +819,29 @@ export class TwoPhaseSearch {
       cursor: new Phase1Cursor(variant, variant.lower),
       completion: new Phase2Cursor(), optimal: -1, done: false,
     }));
+    // All pairs have identical orientation/slice coordinates. Reconstruct
+    // permutations separately at each leaf to complete both full cube states.
+    const addPreMoves = (variant: Variant, tail: number[]): void => {
+      const cube = solvedCube();
+      multiplyInto(applyMoves(solvedCube(), tail), variant.cube, cube);
+      let mask = 0;
+      for (let i = 0; i < 12; i++) if (cube.ep[i] >= 8) mask |= 1 << i;
+      const twist = twistCoordinate(cube.co), flip = flipCoordinate(cube.eo), slice = tables.sliceIndex[mask];
+      const v = { ...variant, cube, twist, flip, slice, tail, lower: phase1Bound(twist, flip, slice, tables) };
+      const partnerTail = [tail[0] + 2, ...tail.slice(1)];
+      const partnerCube = solvedCube();
+      multiplyInto(applyMoves(solvedCube(), partnerTail), variant.cube, partnerCube);
+      const partner = { ...v, cube: partnerCube, tail: partnerTail };
+      this.axes.push({cursor: new Phase1Cursor(v, v.lower), completion: new Phase2Cursor(), optimal: -1, partner, done: false});
+    };
+    for (const variant of variants) {
+      for (const face of [3, 6, 12, 15]) addPreMoves(variant, [face]);
+    }
+    for (const variant of variants) {
+      for (const face of [3, 6, 12, 15]) {
+        for (const last of [0, 2, 9, 11]) addPreMoves(variant, [face, last]);
+      }
+    }
     if (isSolved(c)) this.done = true;
   }
 
@@ -842,8 +876,23 @@ export class TwoPhaseSearch {
     const before = search.nodes;
     search.limit = before + Math.floor(nodeQuota);
     while (search.nodes < search.limit && !this.done && (search.best === null || search.best.length > 15)) {
-      const axis = this.axes[this.nextAxis];
-      this.nextAxis = (this.nextAxis + 1) % this.axes.length;
+      let axis: AxisSearch;
+      // Establish the original traversal first, then split entered states
+      // 50% original, 25% one pre-move, 25% two pre-moves.
+      if (search.nodes >= 500_000 && this.useExtra) {
+        if (this.useDouble) {
+          axis = this.axes[this.nextDouble++];
+          if (this.nextDouble >= this.axes.length) this.nextDouble = 30;
+        } else {
+          axis = this.axes[this.nextExtra++];
+          if (this.nextExtra >= 30) this.nextExtra = 6;
+        }
+        this.useDouble = !this.useDouble;
+      } else {
+        axis = this.axes[this.nextAxis];
+        this.nextAxis = (this.nextAxis + 1) % 6;
+      }
+      this.useExtra = !this.useExtra;
       if (axis.done) {
         this.done = this.axes.every(a => a.done);
         continue;
@@ -856,6 +905,16 @@ export class TwoPhaseSearch {
           if (length >= 0) {
             recordSolution(axis.cursor, length, search);
             if (search.best !== null && search.best.length <= 15) break;
+          }
+          if (!axis.completion.active && axis.partner) {
+            const swap = axis.cursor.variant;
+            axis.cursor.variant = axis.partner;
+            axis.partner = swap;
+            axis.second = !axis.second;
+            if (axis.second) {
+              this.startCompletion(axis);
+              continue;
+            }
           }
           if (axis.completion.active) break;
         } else if (axis.cursor.nextLeaf(search, ceiling)) {
@@ -890,12 +949,29 @@ export function warmUp(): number {
 }
 
 if (process.env.SOLVER_SELFTEST) {
-  // A fixed integer recurrence generates the same test corpus on every run.
-  let seed = 0x6d2b79f5;
-  const nextTestValue = (): number => {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    return seed;
-  };
+  // Fixed corpus; even the optional self-test uses no clock or RNG.
+  const scrambles = [
+    [1, 17, 0, 9, 2, 6, 17, 4, 2, 4, 15, 3, 11, 17, 10, 7],
+    [4, 7, 4, 0, 4, 13, 3, 13, 7, 12, 11, 7, 4, 13, 1, 10, 8],
+    [6, 3, 16, 7, 4, 7, 13, 5, 1, 9, 4, 6, 14, 9, 6, 3, 1, 5],
+    [5, 6, 3, 1, 8, 5, 11, 14, 1, 8, 10, 15, 7, 12, 10, 5],
+    [16, 3, 1, 17, 4, 10, 7, 16, 13, 11, 3, 7, 1, 17, 5, 12, 0],
+    [8, 5, 1, 16, 9, 13, 7, 2, 6, 12, 11, 7, 3, 14, 0, 12, 2, 5],
+    [9, 3, 2, 3, 9, 2, 9, 7, 13, 4, 14, 10, 13, 3, 2, 3],
+    [15, 12, 5, 10, 6, 0, 9, 0, 12, 1, 9, 1, 7, 4, 7, 15, 14],
+    [15, 8, 17, 12, 3, 10, 2, 9, 12, 11, 6, 9, 17, 6, 0, 9, 15, 9],
+    [6, 4, 1, 8, 4, 9, 14, 15, 1, 6, 0, 17, 13, 3, 10, 1],
+    [4, 10, 4, 6, 14, 6, 10, 8, 0, 8, 9, 12, 3, 16, 5, 6, 3],
+    [0, 9, 2, 3, 14, 4, 17, 13, 10, 13, 5, 0, 4, 15, 11, 4, 11, 3],
+    [1, 3, 11, 2, 10, 12, 4, 10, 3, 17, 10, 12, 4, 12, 6, 15],
+    [17, 14, 15, 6, 4, 16, 10, 14, 5, 10, 7, 11, 1, 13, 9, 6, 2],
+    [16, 9, 12, 9, 14, 17, 6, 10, 12, 15, 1, 16, 3, 6, 14, 0, 17, 3],
+    [0, 9, 12, 15, 6, 14, 1, 13, 10, 17, 7, 14, 0, 15, 14, 5],
+    [5, 17, 7, 4, 6, 9, 12, 10, 4, 1, 11, 8, 2, 11, 5, 1, 12],
+    [6, 15, 11, 3, 12, 8, 11, 17, 4, 11, 12, 10, 1, 9, 6, 3, 0, 11],
+    [17, 3, 0, 8, 16, 3, 2, 6, 14, 9, 1, 8, 11, 14, 7, 14],
+    [1, 12, 6, 13, 7, 1, 5, 1, 13, 2, 6, 13, 17, 8, 17, 11, 7],
+  ];
   const assert = (condition: boolean, message: string): void => {
     if (!condition) throw new Error("Self-test: " + message);
   };
@@ -913,16 +989,7 @@ if (process.env.SOLVER_SELFTEST) {
   assert(r.cp[3] === 0 && r.ep[1] === 1, "clockwise R convention");
   const lengths: number[] = [];
   for (let test = 0; test < 20; test++) {
-    const scramble: number[] = [];
-    const length = 16 + test % 3;
-    let previous = -1;
-    for (let i = 0; i < length; i++) {
-      let face: number;
-      do { face = (nextTestValue() >>> 8) % 6; } while (face === previous);
-      const power = (nextTestValue() >>> 8) % 3;
-      scramble.push(face * 3 + power);
-      previous = face;
-    }
+    const scramble = scrambles[test];
     const scrambled = applyMoves(identity, scramble);
     const cube = parseFacelets(toFacelets(scrambled));
     assert(toFacelets(cube) === toFacelets(scrambled), "facelet round trip");

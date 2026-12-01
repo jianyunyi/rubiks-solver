@@ -1,0 +1,1642 @@
+[
+  {
+    "experiment": "baseline",
+    "description": "Unmodified commit 386e92b, initially measured with installed Node 24.22.1. Exact supplied score and nodes reproduced.",
+    "metrics": {
+      "wall_seconds": 34.909292824000204,
+      "max_rss_kib": 166900,
+      "node": "v24.22.1"
+    },
+    "total_nodes": 56532768,
+    "official_scores": {
+      "score": 767114,
+      "passed": 1,
+      "answered": 10,
+      "instances": 10,
+      "i001": 812500,
+      "i002": 822837,
+      "i003": 812500,
+      "i004": 634349,
+      "i005": 908651,
+      "i006": 812500,
+      "i007": 634349,
+      "i008": 698615,
+      "i009": 712000,
+      "i010": 822837
+    },
+    "cubes": {
+      "i001": {
+        "moves": 16,
+        "nodes": 1220000,
+        "score": 812.5
+      },
+      "i002": {
+        "moves": 17,
+        "nodes": 3720000,
+        "score": 822.837
+      },
+      "i003": {
+        "moves": 16,
+        "nodes": 6220000,
+        "score": 812.5
+      },
+      "i004": {
+        "moves": 19,
+        "nodes": 6220000,
+        "score": 634.349
+      },
+      "i005": {
+        "moves": 17,
+        "nodes": 3220000,
+        "score": 908.651
+      },
+      "i006": {
+        "moves": 16,
+        "nodes": 11370000,
+        "score": 812.5
+      },
+      "i007": {
+        "moves": 19,
+        "nodes": 6220000,
+        "score": 634.349
+      },
+      "i008": {
+        "moves": 19,
+        "nodes": 11370000,
+        "score": 698.615
+      },
+      "i009": {
+        "moves": 20,
+        "nodes": 6220000,
+        "score": 712.0
+      },
+      "i010": {
+        "moves": 17,
+        "nodes": 720000,
+        "score": 822.837
+      }
+    }
+  },
+  {
+    "experiment": "pool95",
+    "description": "95M pool; four misses; 60M round-robin endpoint; 10M/20M hard-pass caps. Only i008 improved by one move. Reverted: 57.29 s exceeded the requested timing target.",
+    "metrics": {
+      "wall_seconds": 57.28960661799965,
+      "max_rss_kib": 114544,
+      "node": "v22.23.4"
+    },
+    "total_nodes": 93532768,
+    "official_scores": {
+      "score": 772808,
+      "passed": 1,
+      "answered": 10,
+      "instances": 10,
+      "i001": 812500,
+      "i002": 822837,
+      "i003": 812500,
+      "i004": 634349,
+      "i005": 908651,
+      "i006": 812500,
+      "i007": 634349,
+      "i008": 755556,
+      "i009": 712000,
+      "i010": 822837
+    },
+    "cubes": {
+      "i001": {
+        "moves": 16,
+        "nodes": 1720000,
+        "score": 812.5
+      },
+      "i002": {
+        "moves": 17,
+        "nodes": 4220000,
+        "score": 822.837
+      },
+      "i003": {
+        "moves": 16,
+        "nodes": 6720000,
+        "score": 812.5
+      },
+      "i004": {
+        "moves": 19,
+        "nodes": 16280000,
+        "score": 634.349
+      },
+      "i005": {
+        "moves": 17,
+        "nodes": 4220000,
+        "score": 908.651
+      },
+      "i006": {
+        "moves": 16,
+        "nodes": 16280000,
+        "score": 812.5
+      },
+      "i007": {
+        "moves": 19,
+        "nodes": 16280000,
+        "score": 634.349
+      },
+      "i008": {
+        "moves": 18,
+        "nodes": 13280000,
+        "score": 755.556
+      },
+      "i009": {
+        "moves": 20,
+        "nodes": 13280000,
+        "score": 712.0
+      },
+      "i010": {
+        "moves": 17,
+        "nodes": 1220000,
+        "score": 822.837
+      }
+    }
+  },
+  {
+    "experiment": "branch4096",
+    "description": "Baseline scheduler; limit phase-2 work per endpoint to 4,096 entered states after feasibility. No move gains, added overhead. Reverted.",
+    "metrics": {
+      "wall_seconds": 37.62612232399988,
+      "max_rss_kib": 129556,
+      "node": "v22.23.4"
+    },
+    "total_nodes": 56532768,
+    "official_scores": {
+      "score": 767114,
+      "passed": 1,
+      "answered": 10,
+      "instances": 10,
+      "i001": 812500,
+      "i002": 822837,
+      "i003": 812500,
+      "i004": 634349,
+      "i005": 908651,
+      "i006": 812500,
+      "i007": 634349,
+      "i008": 698615,
+      "i009": 712000,
+      "i010": 822837
+    },
+    "cubes": {
+      "i001": {
+        "moves": 16,
+        "nodes": 1220000,
+        "score": 812.5
+      },
+      "i002": {
+        "moves": 17,
+        "nodes": 3720000,
+        "score": 822.837
+      },
+      "i003": {
+        "moves": 16,
+        "nodes": 6220000,
+        "score": 812.5
+      },
+      "i004": {
+        "moves": 19,
+        "nodes": 6220000,
+        "score": 634.349
+      },
+      "i005": {
+        "moves": 17,
+        "nodes": 3220000,
+        "score": 908.651
+      },
+      "i006": {
+        "moves": 16,
+        "nodes": 11370000,
+        "score": 812.5
+      },
+      "i007": {
+        "moves": 19,
+        "nodes": 6220000,
+        "score": 634.349
+      },
+      "i008": {
+        "moves": 19,
+        "nodes": 11370000,
+        "score": 698.615
+      },
+      "i009": {
+        "moves": 20,
+        "nodes": 6220000,
+        "score": 712.0
+      },
+      "i010": {
+        "moves": 17,
+        "nodes": 720000,
+        "score": 822.837
+      }
+    }
+  },
+  {
+    "experiment": "quantum256",
+    "description": "Baseline search with 256-node axis quantum instead of 4,096. No gains and slower. Reverted. Diagnostics showed hard cubes at phase-1 depth 13.",
+    "metrics": {
+      "wall_seconds": 38.20584667200001,
+      "max_rss_kib": 128540,
+      "node": "v22.23.4"
+    },
+    "total_nodes": 56532768,
+    "official_scores": {
+      "score": 767114,
+      "passed": 1,
+      "answered": 10,
+      "instances": 10,
+      "i001": 812500,
+      "i002": 822837,
+      "i003": 812500,
+      "i004": 634349,
+      "i005": 908651,
+      "i006": 812500,
+      "i007": 634349,
+      "i008": 698615,
+      "i009": 712000,
+      "i010": 822837
+    },
+    "cubes": {
+      "i001": {
+        "moves": 16,
+        "nodes": 1220000,
+        "score": 812.5
+      },
+      "i002": {
+        "moves": 17,
+        "nodes": 3720000,
+        "score": 822.837
+      },
+      "i003": {
+        "moves": 16,
+        "nodes": 6220000,
+        "score": 812.5
+      },
+      "i004": {
+        "moves": 19,
+        "nodes": 6220000,
+        "score": 634.349
+      },
+      "i005": {
+        "moves": 17,
+        "nodes": 3220000,
+        "score": 908.651
+      },
+      "i006": {
+        "moves": 16,
+        "nodes": 11370000,
+        "score": 812.5
+      },
+      "i007": {
+        "moves": 19,
+        "nodes": 6220000,
+        "score": 634.349
+      },
+      "i008": {
+        "moves": 19,
+        "nodes": 11370000,
+        "score": 698.615
+      },
+      "i009": {
+        "moves": 20,
+        "nodes": 6220000,
+        "score": 712.0
+      },
+      "i010": {
+        "moves": 17,
+        "nodes": 720000,
+        "score": 822.837
+      }
+    }
+  },
+  {
+    "experiment": "reverseInverse",
+    "description": "Reverse phase-1 move lists throughout inverse-direction searches. Lost i006 and worsened i004. Reverted.",
+    "metrics": {
+      "wall_seconds": 37.384816209999826,
+      "max_rss_kib": 128968,
+      "node": "v22.23.4"
+    },
+    "total_nodes": 56532768,
+    "official_scores": {
+      "score": 745064,
+      "passed": 1,
+      "answered": 10,
+      "instances": 10,
+      "i001": 812500,
+      "i002": 822837,
+      "i003": 812500,
+      "i004": 592000,
+      "i005": 908651,
+      "i006": 634349,
+      "i007": 634349,
+      "i008": 698615,
+      "i009": 712000,
+      "i010": 822837
+    },
+    "cubes": {
+      "i001": {
+        "moves": 16,
+        "nodes": 1220000,
+        "score": 812.5
+      },
+      "i002": {
+        "moves": 17,
+        "nodes": 3720000,
+        "score": 822.837
+      },
+      "i003": {
+        "moves": 16,
+        "nodes": 6220000,
+        "score": 812.5
+      },
+      "i004": {
+        "moves": 20,
+        "nodes": 6220000,
+        "score": 592.0
+      },
+      "i005": {
+        "moves": 17,
+        "nodes": 3220000,
+        "score": 908.651
+      },
+      "i006": {
+        "moves": 19,
+        "nodes": 11370000,
+        "score": 634.349
+      },
+      "i007": {
+        "moves": 19,
+        "nodes": 6220000,
+        "score": 634.349
+      },
+      "i008": {
+        "moves": 19,
+        "nodes": 11370000,
+        "score": 698.615
+      },
+      "i009": {
+        "moves": 20,
+        "nodes": 6220000,
+        "score": 712.0
+      },
+      "i010": {
+        "moves": 17,
+        "nodes": 720000,
+        "score": 822.837
+      }
+    }
+  },
+  {
+    "experiment": "multiDepth",
+    "description": "Interleave separate depth-13/14 phase-1 trees after 220K nodes, limiting original trees to depth 12. Reduced useful shallow exploration. Reverted.",
+    "metrics": {
+      "wall_seconds": 37.753492298999845,
+      "max_rss_kib": 132016,
+      "node": "v22.23.4"
+    },
+    "total_nodes": 56532768,
+    "official_scores": {
+      "score": 732209,
+      "passed": 1,
+      "answered": 10,
+      "instances": 10,
+      "i001": 812500,
+      "i002": 822837,
+      "i003": 683951,
+      "i004": 634349,
+      "i005": 908651,
+      "i006": 634349,
+      "i007": 592000,
+      "i008": 698615,
+      "i009": 712000,
+      "i010": 822837
+    },
+    "cubes": {
+      "i001": {
+        "moves": 16,
+        "nodes": 1220000,
+        "score": 812.5
+      },
+      "i002": {
+        "moves": 17,
+        "nodes": 6220000,
+        "score": 822.837
+      },
+      "i003": {
+        "moves": 18,
+        "nodes": 8820000,
+        "score": 683.951
+      },
+      "i004": {
+        "moves": 19,
+        "nodes": 6220000,
+        "score": 634.349
+      },
+      "i005": {
+        "moves": 17,
+        "nodes": 3220000,
+        "score": 908.651
+      },
+      "i006": {
+        "moves": 19,
+        "nodes": 8820000,
+        "score": 634.349
+      },
+      "i007": {
+        "moves": 20,
+        "nodes": 6220000,
+        "score": 592.0
+      },
+      "i008": {
+        "moves": 19,
+        "nodes": 8820000,
+        "score": 698.615
+      },
+      "i009": {
+        "moves": 20,
+        "nodes": 6220000,
+        "score": 712.0
+      },
+      "i010": {
+        "moves": 17,
+        "nodes": 720000,
+        "score": 822.837
+      }
+    }
+  },
+  {
+    "experiment": "premove50",
+    "description": "Add eight one-turn pre-moves per axis/direction. Original searches get the first 500K nodes and 50% thereafter. Improved i009 from 20 to 18; retained as a new best.",
+    "metrics": {
+      "wall_seconds": 35.64242416500019,
+      "max_rss_kib": 133928,
+      "node": "v22.23.4"
+    },
+    "total_nodes": 56532768,
+    "official_scores": {
+      "score": 779124,
+      "passed": 1,
+      "answered": 10,
+      "instances": 10,
+      "i001": 812500,
+      "i002": 822837,
+      "i003": 812500,
+      "i004": 634349,
+      "i005": 908651,
+      "i006": 812500,
+      "i007": 634349,
+      "i008": 698615,
+      "i009": 832099,
+      "i010": 822837
+    },
+    "cubes": {
+      "i001": {
+        "moves": 16,
+        "nodes": 1220000,
+        "score": 812.5
+      },
+      "i002": {
+        "moves": 17,
+        "nodes": 3720000,
+        "score": 822.837
+      },
+      "i003": {
+        "moves": 16,
+        "nodes": 11280000,
+        "score": 812.5
+      },
+      "i004": {
+        "moves": 19,
+        "nodes": 8280000,
+        "score": 634.349
+      },
+      "i005": {
+        "moves": 17,
+        "nodes": 3220000,
+        "score": 908.651
+      },
+      "i006": {
+        "moves": 16,
+        "nodes": 3220000,
+        "score": 812.5
+      },
+      "i007": {
+        "moves": 19,
+        "nodes": 8280000,
+        "score": 634.349
+      },
+      "i008": {
+        "moves": 19,
+        "nodes": 8280000,
+        "score": 698.615
+      },
+      "i009": {
+        "moves": 18,
+        "nodes": 8280000,
+        "score": 832.099
+      },
+      "i010": {
+        "moves": 17,
+        "nodes": 720000,
+        "score": 822.837
+      }
+    }
+  },
+  {
+    "experiment": "pairedPremoves",
+    "description": "Share phase-1 enumeration for R/R', F/F', L/L', B/B' pairs, with separate phase-2 completions. Same score; implementation yielded early when starting the partner, unintentionally favoring original axes.",
+    "metrics": {
+      "wall_seconds": 35.1849579109994,
+      "max_rss_kib": 133008,
+      "node": "v22.23.4"
+    },
+    "total_nodes": 56532768,
+    "official_scores": {
+      "score": 779124,
+      "passed": 1,
+      "answered": 10,
+      "instances": 10,
+      "i001": 812500,
+      "i002": 822837,
+      "i003": 812500,
+      "i004": 634349,
+      "i005": 908651,
+      "i006": 812500,
+      "i007": 634349,
+      "i008": 698615,
+      "i009": 832099,
+      "i010": 822837
+    },
+    "cubes": {
+      "i001": {
+        "moves": 16,
+        "nodes": 1220000,
+        "score": 812.5
+      },
+      "i002": {
+        "moves": 17,
+        "nodes": 3720000,
+        "score": 822.837
+      },
+      "i003": {
+        "moves": 16,
+        "nodes": 6220000,
+        "score": 812.5
+      },
+      "i004": {
+        "moves": 19,
+        "nodes": 8795000,
+        "score": 634.349
+      },
+      "i005": {
+        "moves": 17,
+        "nodes": 3220000,
+        "score": 908.651
+      },
+      "i006": {
+        "moves": 16,
+        "nodes": 8795000,
+        "score": 812.5
+      },
+      "i007": {
+        "moves": 19,
+        "nodes": 6220000,
+        "score": 634.349
+      },
+      "i008": {
+        "moves": 19,
+        "nodes": 8795000,
+        "score": 698.615
+      },
+      "i009": {
+        "moves": 18,
+        "nodes": 8795000,
+        "score": 832.099
+      },
+      "i010": {
+        "moves": 17,
+        "nodes": 720000,
+        "score": 822.837
+      }
+    }
+  },
+  {
+    "experiment": "pairedFixed",
+    "description": "Continue the same node slice when starting the partner completion, restoring intended 50/50 allocation. Same score; this correct pairing is used in the final solver.",
+    "metrics": {
+      "wall_seconds": 36.707924843999535,
+      "max_rss_kib": 132600,
+      "node": "v22.23.4"
+    },
+    "total_nodes": 56532768,
+    "official_scores": {
+      "score": 779124,
+      "passed": 1,
+      "answered": 10,
+      "instances": 10,
+      "i001": 812500,
+      "i002": 822837,
+      "i003": 812500,
+      "i004": 634349,
+      "i005": 908651,
+      "i006": 812500,
+      "i007": 634349,
+      "i008": 698615,
+      "i009": 832099,
+      "i010": 822837
+    },
+    "cubes": {
+      "i001": {
+        "moves": 16,
+        "nodes": 1220000,
+        "score": 812.5
+      },
+      "i002": {
+        "moves": 17,
+        "nodes": 3720000,
+        "score": 822.837
+      },
+      "i003": {
+        "moves": 16,
+        "nodes": 11280000,
+        "score": 812.5
+      },
+      "i004": {
+        "moves": 19,
+        "nodes": 8280000,
+        "score": 634.349
+      },
+      "i005": {
+        "moves": 17,
+        "nodes": 3220000,
+        "score": 908.651
+      },
+      "i006": {
+        "moves": 16,
+        "nodes": 3220000,
+        "score": 812.5
+      },
+      "i007": {
+        "moves": 19,
+        "nodes": 8280000,
+        "score": 634.349
+      },
+      "i008": {
+        "moves": 19,
+        "nodes": 8280000,
+        "score": 698.615
+      },
+      "i009": {
+        "moves": 18,
+        "nodes": 8280000,
+        "score": 832.099
+      },
+      "i010": {
+        "moves": 17,
+        "nodes": 720000,
+        "score": 822.837
+      }
+    }
+  },
+  {
+    "experiment": "easySlices",
+    "description": "Increase slices for solutions below 18 moves from 500K to 1.5M, retaining the 58M pool. No gains on easy cubes and lost i003 improvement. Reverted scheduler.",
+    "metrics": {
+      "wall_seconds": 37.82461876300022,
+      "max_rss_kib": 132444,
+      "node": "v22.23.4"
+    },
+    "total_nodes": 56532768,
+    "official_scores": {
+      "score": 766269,
+      "passed": 1,
+      "answered": 10,
+      "instances": 10,
+      "i001": 812500,
+      "i002": 822837,
+      "i003": 683951,
+      "i004": 634349,
+      "i005": 908651,
+      "i006": 812500,
+      "i007": 634349,
+      "i008": 698615,
+      "i009": 832099,
+      "i010": 822837
+    },
+    "cubes": {
+      "i001": {
+        "moves": 16,
+        "nodes": 3220000,
+        "score": 812.5
+      },
+      "i002": {
+        "moves": 17,
+        "nodes": 4720000,
+        "score": 822.837
+      },
+      "i003": {
+        "moves": 18,
+        "nodes": 8080000,
+        "score": 683.951
+      },
+      "i004": {
+        "moves": 19,
+        "nodes": 8080000,
+        "score": 634.349
+      },
+      "i005": {
+        "moves": 17,
+        "nodes": 3220000,
+        "score": 908.651
+      },
+      "i006": {
+        "moves": 16,
+        "nodes": 3220000,
+        "score": 812.5
+      },
+      "i007": {
+        "moves": 19,
+        "nodes": 8080000,
+        "score": 634.349
+      },
+      "i008": {
+        "moves": 19,
+        "nodes": 8080000,
+        "score": 698.615
+      },
+      "i009": {
+        "moves": 18,
+        "nodes": 8080000,
+        "score": 832.099
+      },
+      "i010": {
+        "moves": 17,
+        "nodes": 1720000,
+        "score": 822.837
+      }
+    }
+  },
+  {
+    "experiment": "preRootReverse",
+    "description": "Reverse root move order only for pre-move trees at depth >=12, preserving shallower searches. No gains. Reverted ordering.",
+    "metrics": {
+      "wall_seconds": 36.628078401000494,
+      "max_rss_kib": 132504,
+      "node": "v22.23.4"
+    },
+    "total_nodes": 56532768,
+    "official_scores": {
+      "score": 779124,
+      "passed": 1,
+      "answered": 10,
+      "instances": 10,
+      "i001": 812500,
+      "i002": 822837,
+      "i003": 812500,
+      "i004": 634349,
+      "i005": 908651,
+      "i006": 812500,
+      "i007": 634349,
+      "i008": 698615,
+      "i009": 832099,
+      "i010": 822837
+    },
+    "cubes": {
+      "i001": {
+        "moves": 16,
+        "nodes": 1220000,
+        "score": 812.5
+      },
+      "i002": {
+        "moves": 17,
+        "nodes": 3720000,
+        "score": 822.837
+      },
+      "i003": {
+        "moves": 16,
+        "nodes": 11280000,
+        "score": 812.5
+      },
+      "i004": {
+        "moves": 19,
+        "nodes": 8280000,
+        "score": 634.349
+      },
+      "i005": {
+        "moves": 17,
+        "nodes": 3220000,
+        "score": 908.651
+      },
+      "i006": {
+        "moves": 16,
+        "nodes": 3220000,
+        "score": 812.5
+      },
+      "i007": {
+        "moves": 19,
+        "nodes": 8280000,
+        "score": 634.349
+      },
+      "i008": {
+        "moves": 19,
+        "nodes": 8280000,
+        "score": 698.615
+      },
+      "i009": {
+        "moves": 18,
+        "nodes": 8280000,
+        "score": 832.099
+      },
+      "i010": {
+        "moves": 17,
+        "nodes": 720000,
+        "score": 822.837
+      }
+    }
+  },
+  {
+    "experiment": "hotLoop",
+    "description": "Scan rejected phase-1 children in an inner loop, hoist frame constants, inline pruning, and avoid loading flip coordinates when twist/slice already rejects. Same outputs/nodes, 36.71 to 25.12 s. Kept to enable larger-budget experiments and final timing margin.",
+    "metrics": {
+      "wall_seconds": 25.11670561200026,
+      "max_rss_kib": 132624,
+      "node": "v22.23.4"
+    },
+    "total_nodes": 56532768,
+    "official_scores": {
+      "score": 779124,
+      "passed": 1,
+      "answered": 10,
+      "instances": 10,
+      "i001": 812500,
+      "i002": 822837,
+      "i003": 812500,
+      "i004": 634349,
+      "i005": 908651,
+      "i006": 812500,
+      "i007": 634349,
+      "i008": 698615,
+      "i009": 832099,
+      "i010": 822837
+    },
+    "cubes": {
+      "i001": {
+        "moves": 16,
+        "nodes": 1220000,
+        "score": 812.5
+      },
+      "i002": {
+        "moves": 17,
+        "nodes": 3720000,
+        "score": 822.837
+      },
+      "i003": {
+        "moves": 16,
+        "nodes": 11280000,
+        "score": 812.5
+      },
+      "i004": {
+        "moves": 19,
+        "nodes": 8280000,
+        "score": 634.349
+      },
+      "i005": {
+        "moves": 17,
+        "nodes": 3220000,
+        "score": 908.651
+      },
+      "i006": {
+        "moves": 16,
+        "nodes": 3220000,
+        "score": 812.5
+      },
+      "i007": {
+        "moves": 19,
+        "nodes": 8280000,
+        "score": 634.349
+      },
+      "i008": {
+        "moves": 19,
+        "nodes": 8280000,
+        "score": 698.615
+      },
+      "i009": {
+        "moves": 18,
+        "nodes": 8280000,
+        "score": 832.099
+      },
+      "i010": {
+        "moves": 17,
+        "nodes": 720000,
+        "score": 822.837
+      }
+    }
+  },
+  {
+    "experiment": "hotPool95",
+    "description": "Combine optimized hot loop and paired pre-moves with 95M scheduler. No score gain; 41.37 s. Reverted scheduler.",
+    "metrics": {
+      "wall_seconds": 41.37040614499983,
+      "max_rss_kib": 132620,
+      "node": "v22.23.4"
+    },
+    "total_nodes": 93532768,
+    "official_scores": {
+      "score": 779124,
+      "passed": 1,
+      "answered": 10,
+      "instances": 10,
+      "i001": 812500,
+      "i002": 822837,
+      "i003": 812500,
+      "i004": 634349,
+      "i005": 908651,
+      "i006": 812500,
+      "i007": 634349,
+      "i008": 698615,
+      "i009": 832099,
+      "i010": 822837
+    },
+    "cubes": {
+      "i001": {
+        "moves": 16,
+        "nodes": 1720000,
+        "score": 812.5
+      },
+      "i002": {
+        "moves": 17,
+        "nodes": 4220000,
+        "score": 822.837
+      },
+      "i003": {
+        "moves": 16,
+        "nodes": 9220000,
+        "score": 812.5
+      },
+      "i004": {
+        "moves": 19,
+        "nodes": 17920000,
+        "score": 634.349
+      },
+      "i005": {
+        "moves": 17,
+        "nodes": 4220000,
+        "score": 908.651
+      },
+      "i006": {
+        "moves": 16,
+        "nodes": 4220000,
+        "score": 812.5
+      },
+      "i007": {
+        "moves": 19,
+        "nodes": 17920000,
+        "score": 634.349
+      },
+      "i008": {
+        "moves": 19,
+        "nodes": 17920000,
+        "score": 698.615
+      },
+      "i009": {
+        "moves": 18,
+        "nodes": 14920000,
+        "score": 832.099
+      },
+      "i010": {
+        "moves": 17,
+        "nodes": 1220000,
+        "score": 822.837
+      }
+    }
+  },
+  {
+    "experiment": "doublePremoves",
+    "description": "Add paired two-turn pre-moves: a side quarter turn followed by U/U'/D/D'. After 500K nodes, split slices 50% original, 25% one-turn, 25% two-turn. i008 improves from 19 to 18. Selected final search and baseline 58M scheduler.",
+    "metrics": {
+      "wall_seconds": 26.47455069300031,
+      "max_rss_kib": 145044,
+      "node": "v22.23.4"
+    },
+    "total_nodes": 56532768,
+    "official_scores": {
+      "score": 784818,
+      "passed": 1,
+      "answered": 10,
+      "instances": 10,
+      "i001": 812500,
+      "i002": 822837,
+      "i003": 812500,
+      "i004": 634349,
+      "i005": 908651,
+      "i006": 812500,
+      "i007": 634349,
+      "i008": 755556,
+      "i009": 832099,
+      "i010": 822837
+    },
+    "cubes": {
+      "i001": {
+        "moves": 16,
+        "nodes": 1220000,
+        "score": 812.5
+      },
+      "i002": {
+        "moves": 17,
+        "nodes": 3720000,
+        "score": 822.837
+      },
+      "i003": {
+        "moves": 16,
+        "nodes": 11280000,
+        "score": 812.5
+      },
+      "i004": {
+        "moves": 19,
+        "nodes": 8280000,
+        "score": 634.349
+      },
+      "i005": {
+        "moves": 17,
+        "nodes": 3220000,
+        "score": 908.651
+      },
+      "i006": {
+        "moves": 16,
+        "nodes": 3220000,
+        "score": 812.5
+      },
+      "i007": {
+        "moves": 19,
+        "nodes": 8280000,
+        "score": 634.349
+      },
+      "i008": {
+        "moves": 18,
+        "nodes": 8280000,
+        "score": 755.556
+      },
+      "i009": {
+        "moves": 18,
+        "nodes": 8280000,
+        "score": 832.099
+      },
+      "i010": {
+        "moves": 17,
+        "nodes": 720000,
+        "score": 822.837
+      }
+    }
+  },
+  {
+    "experiment": "doublePool85",
+    "description": "85M pool, four misses, 50M round-robin endpoint, 10M/20M hard-pass caps. No additional move gain. Reverted for final candidate.",
+    "metrics": {
+      "wall_seconds": 37.21033659499972,
+      "max_rss_kib": 147084,
+      "node": "v22.23.4"
+    },
+    "total_nodes": 83532768,
+    "official_scores": {
+      "score": 784818,
+      "passed": 1,
+      "answered": 10,
+      "instances": 10,
+      "i001": 812500,
+      "i002": 822837,
+      "i003": 812500,
+      "i004": 634349,
+      "i005": 908651,
+      "i006": 812500,
+      "i007": 634349,
+      "i008": 755556,
+      "i009": 832099,
+      "i010": 822837
+    },
+    "cubes": {
+      "i001": {
+        "moves": 16,
+        "nodes": 1720000,
+        "score": 812.5
+      },
+      "i002": {
+        "moves": 17,
+        "nodes": 4220000,
+        "score": 822.837
+      },
+      "i003": {
+        "moves": 16,
+        "nodes": 9220000,
+        "score": 812.5
+      },
+      "i004": {
+        "moves": 19,
+        "nodes": 14920000,
+        "score": 634.349
+      },
+      "i005": {
+        "moves": 17,
+        "nodes": 3720000,
+        "score": 908.651
+      },
+      "i006": {
+        "moves": 16,
+        "nodes": 3720000,
+        "score": 812.5
+      },
+      "i007": {
+        "moves": 19,
+        "nodes": 14920000,
+        "score": 634.349
+      },
+      "i008": {
+        "moves": 18,
+        "nodes": 14920000,
+        "score": 755.556
+      },
+      "i009": {
+        "moves": 18,
+        "nodes": 14920000,
+        "score": 832.099
+      },
+      "i010": {
+        "moves": 17,
+        "nodes": 1220000,
+        "score": 822.837
+      }
+    }
+  },
+  {
+    "experiment": "diverseRoots",
+    "description": "With 85M pool, vary deep pre-move root order by tail and direction. Same score. Not retained in final candidate.",
+    "metrics": {
+      "wall_seconds": 36.579681951000566,
+      "max_rss_kib": 147520,
+      "node": "v22.23.4"
+    },
+    "total_nodes": 83532768,
+    "official_scores": {
+      "score": 784818,
+      "passed": 1,
+      "answered": 10,
+      "instances": 10,
+      "i001": 812500,
+      "i002": 822837,
+      "i003": 812500,
+      "i004": 634349,
+      "i005": 908651,
+      "i006": 812500,
+      "i007": 634349,
+      "i008": 755556,
+      "i009": 832099,
+      "i010": 822837
+    },
+    "cubes": {
+      "i001": {
+        "moves": 16,
+        "nodes": 1720000,
+        "score": 812.5
+      },
+      "i002": {
+        "moves": 17,
+        "nodes": 4220000,
+        "score": 822.837
+      },
+      "i003": {
+        "moves": 16,
+        "nodes": 9220000,
+        "score": 812.5
+      },
+      "i004": {
+        "moves": 19,
+        "nodes": 14920000,
+        "score": 634.349
+      },
+      "i005": {
+        "moves": 17,
+        "nodes": 3720000,
+        "score": 908.651
+      },
+      "i006": {
+        "moves": 16,
+        "nodes": 3720000,
+        "score": 812.5
+      },
+      "i007": {
+        "moves": 19,
+        "nodes": 14920000,
+        "score": 634.349
+      },
+      "i008": {
+        "moves": 18,
+        "nodes": 14920000,
+        "score": 755.556
+      },
+      "i009": {
+        "moves": 18,
+        "nodes": 14920000,
+        "score": 832.099
+      },
+      "i010": {
+        "moves": 17,
+        "nodes": 1220000,
+        "score": 822.837
+      }
+    }
+  },
+  {
+    "experiment": "halfTurnTails",
+    "description": "Add perpendicular side half turns to the possible second pre-moves, retaining diverse roots and 85M pool. Same score and higher memory. Not retained.",
+    "metrics": {
+      "wall_seconds": 37.81395234699994,
+      "max_rss_kib": 152576,
+      "node": "v22.23.4"
+    },
+    "total_nodes": 83532768,
+    "official_scores": {
+      "score": 784818,
+      "passed": 1,
+      "answered": 10,
+      "instances": 10,
+      "i001": 812500,
+      "i002": 822837,
+      "i003": 812500,
+      "i004": 634349,
+      "i005": 908651,
+      "i006": 812500,
+      "i007": 634349,
+      "i008": 755556,
+      "i009": 832099,
+      "i010": 822837
+    },
+    "cubes": {
+      "i001": {
+        "moves": 16,
+        "nodes": 1720000,
+        "score": 812.5
+      },
+      "i002": {
+        "moves": 17,
+        "nodes": 4220000,
+        "score": 822.837
+      },
+      "i003": {
+        "moves": 16,
+        "nodes": 9220000,
+        "score": 812.5
+      },
+      "i004": {
+        "moves": 19,
+        "nodes": 14920000,
+        "score": 634.349
+      },
+      "i005": {
+        "moves": 17,
+        "nodes": 3720000,
+        "score": 908.651
+      },
+      "i006": {
+        "moves": 16,
+        "nodes": 3720000,
+        "score": 812.5
+      },
+      "i007": {
+        "moves": 19,
+        "nodes": 14920000,
+        "score": 634.349
+      },
+      "i008": {
+        "moves": 18,
+        "nodes": 14920000,
+        "score": 755.556
+      },
+      "i009": {
+        "moves": 18,
+        "nodes": 14920000,
+        "score": 832.099
+      },
+      "i010": {
+        "moves": 17,
+        "nodes": 1220000,
+        "score": 822.837
+      }
+    }
+  },
+  {
+    "experiment": "focusHardTail",
+    "description": "On the previous variant, give all axis slices to two-turn pre-moves after 6M nodes if still >=19 moves. No additional gains. Reverted to doublePremoves.",
+    "metrics": {
+      "wall_seconds": 37.219596912999805,
+      "max_rss_kib": 154096,
+      "node": "v22.23.4"
+    },
+    "total_nodes": 83532768,
+    "official_scores": {
+      "score": 784818,
+      "passed": 1,
+      "answered": 10,
+      "instances": 10,
+      "i001": 812500,
+      "i002": 822837,
+      "i003": 812500,
+      "i004": 634349,
+      "i005": 908651,
+      "i006": 812500,
+      "i007": 634349,
+      "i008": 755556,
+      "i009": 832099,
+      "i010": 822837
+    },
+    "cubes": {
+      "i001": {
+        "moves": 16,
+        "nodes": 1720000,
+        "score": 812.5
+      },
+      "i002": {
+        "moves": 17,
+        "nodes": 4220000,
+        "score": 822.837
+      },
+      "i003": {
+        "moves": 16,
+        "nodes": 9220000,
+        "score": 812.5
+      },
+      "i004": {
+        "moves": 19,
+        "nodes": 14920000,
+        "score": 634.349
+      },
+      "i005": {
+        "moves": 17,
+        "nodes": 3720000,
+        "score": 908.651
+      },
+      "i006": {
+        "moves": 16,
+        "nodes": 3720000,
+        "score": 812.5
+      },
+      "i007": {
+        "moves": 19,
+        "nodes": 14920000,
+        "score": 634.349
+      },
+      "i008": {
+        "moves": 18,
+        "nodes": 14920000,
+        "score": 755.556
+      },
+      "i009": {
+        "moves": 18,
+        "nodes": 14920000,
+        "score": 832.099
+      },
+      "i010": {
+        "moves": 17,
+        "nodes": 1220000,
+        "score": 822.837
+      }
+    }
+  },
+  {
+    "experiment": "final1",
+    "description": "Final doublePremoves solver; comments clarified and optional self-test generator replaced by its identical fixed literal corpus, removing even the test-only PRNG. Baseline main.ts scheduler unchanged.",
+    "metrics": {
+      "wall_seconds": 24.92289077999976,
+      "max_rss_kib": 146988,
+      "node": "v22.23.4"
+    },
+    "total_nodes": 56532768,
+    "official_scores": {
+      "score": 784818,
+      "passed": 1,
+      "answered": 10,
+      "instances": 10,
+      "i001": 812500,
+      "i002": 822837,
+      "i003": 812500,
+      "i004": 634349,
+      "i005": 908651,
+      "i006": 812500,
+      "i007": 634349,
+      "i008": 755556,
+      "i009": 832099,
+      "i010": 822837
+    },
+    "cubes": {
+      "i001": {
+        "moves": 16,
+        "nodes": 1220000,
+        "score": 812.5
+      },
+      "i002": {
+        "moves": 17,
+        "nodes": 3720000,
+        "score": 822.837
+      },
+      "i003": {
+        "moves": 16,
+        "nodes": 11280000,
+        "score": 812.5
+      },
+      "i004": {
+        "moves": 19,
+        "nodes": 8280000,
+        "score": 634.349
+      },
+      "i005": {
+        "moves": 17,
+        "nodes": 3220000,
+        "score": 908.651
+      },
+      "i006": {
+        "moves": 16,
+        "nodes": 3220000,
+        "score": 812.5
+      },
+      "i007": {
+        "moves": 19,
+        "nodes": 8280000,
+        "score": 634.349
+      },
+      "i008": {
+        "moves": 18,
+        "nodes": 8280000,
+        "score": 755.556
+      },
+      "i009": {
+        "moves": 18,
+        "nodes": 8280000,
+        "score": 832.099
+      },
+      "i010": {
+        "moves": 17,
+        "nodes": 720000,
+        "score": 822.837
+      }
+    },
+    "outputs_sha256": "d68d057a7b3eed5832a82bb37c4202b962e354b736989d696b0e9f3df282fe05"
+  },
+  {
+    "experiment": "final2",
+    "description": "Repeat of final1 with identical source, outputs and complete stdout. All ten solutions pass the official scorer.",
+    "metrics": {
+      "wall_seconds": 25.96330735599986,
+      "max_rss_kib": 147176,
+      "node": "v22.23.4"
+    },
+    "total_nodes": 56532768,
+    "official_scores": {
+      "score": 784818,
+      "passed": 1,
+      "answered": 10,
+      "instances": 10,
+      "i001": 812500,
+      "i002": 822837,
+      "i003": 812500,
+      "i004": 634349,
+      "i005": 908651,
+      "i006": 812500,
+      "i007": 634349,
+      "i008": 755556,
+      "i009": 832099,
+      "i010": 822837
+    },
+    "cubes": {
+      "i001": {
+        "moves": 16,
+        "nodes": 1220000,
+        "score": 812.5
+      },
+      "i002": {
+        "moves": 17,
+        "nodes": 3720000,
+        "score": 822.837
+      },
+      "i003": {
+        "moves": 16,
+        "nodes": 11280000,
+        "score": 812.5
+      },
+      "i004": {
+        "moves": 19,
+        "nodes": 8280000,
+        "score": 634.349
+      },
+      "i005": {
+        "moves": 17,
+        "nodes": 3220000,
+        "score": 908.651
+      },
+      "i006": {
+        "moves": 16,
+        "nodes": 3220000,
+        "score": 812.5
+      },
+      "i007": {
+        "moves": 19,
+        "nodes": 8280000,
+        "score": 634.349
+      },
+      "i008": {
+        "moves": 18,
+        "nodes": 8280000,
+        "score": 755.556
+      },
+      "i009": {
+        "moves": 18,
+        "nodes": 8280000,
+        "score": 832.099
+      },
+      "i010": {
+        "moves": 17,
+        "nodes": 720000,
+        "score": 822.837
+      }
+    },
+    "outputs_sha256": "d68d057a7b3eed5832a82bb37c4202b962e354b736989d696b0e9f3df282fe05"
+  },
+  {
+    "experiment": "baseline22",
+    "description": "Final baseline remeasurement using Node 22.23.4 on the same CPU and same machine, using baseline source copies inside this entry.",
+    "metrics": {
+      "wall_seconds": 36.383920852999836,
+      "max_rss_kib": 130084,
+      "node": "v22.23.4"
+    },
+    "total_nodes": 56532768,
+    "official_scores": {
+      "score": 767114,
+      "passed": 1,
+      "answered": 10,
+      "instances": 10,
+      "i001": 812500,
+      "i002": 822837,
+      "i003": 812500,
+      "i004": 634349,
+      "i005": 908651,
+      "i006": 812500,
+      "i007": 634349,
+      "i008": 698615,
+      "i009": 712000,
+      "i010": 822837
+    },
+    "cubes": {
+      "i001": {
+        "moves": 16,
+        "nodes": 1220000,
+        "score": 812.5
+      },
+      "i002": {
+        "moves": 17,
+        "nodes": 3720000,
+        "score": 822.837
+      },
+      "i003": {
+        "moves": 16,
+        "nodes": 6220000,
+        "score": 812.5
+      },
+      "i004": {
+        "moves": 19,
+        "nodes": 6220000,
+        "score": 634.349
+      },
+      "i005": {
+        "moves": 17,
+        "nodes": 3220000,
+        "score": 908.651
+      },
+      "i006": {
+        "moves": 16,
+        "nodes": 11370000,
+        "score": 812.5
+      },
+      "i007": {
+        "moves": 19,
+        "nodes": 6220000,
+        "score": 634.349
+      },
+      "i008": {
+        "moves": 19,
+        "nodes": 11370000,
+        "score": 698.615
+      },
+      "i009": {
+        "moves": 20,
+        "nodes": 6220000,
+        "score": 712.0
+      },
+      "i010": {
+        "moves": 17,
+        "nodes": 720000,
+        "score": 822.837
+      }
+    }
+  }
+]

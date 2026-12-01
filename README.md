@@ -20,7 +20,12 @@ corners are oriented, edges are oriented, and the four slice edges are in
 place. The second phase solves within that subgroup. Phase-one branches are
 enumerated by depth, and their phase-two searches resume across node slices.
 Move and pruning tables are generated once at runtime, so no large
-precomputed data files are needed.
+precomputed data files are needed. One- and two-move left pre-moves expand the
+possible decompositions. Quarter-turn/inverse pairs share their phase-one
+traversal and retain separate phase-two completions. After the initial 500,000
+nodes per cube, the original searches receive half the slices, with the rest
+split evenly between one- and two-move pre-moves. The phase-one hot loop scans
+rejected children together and hoists constants for each DFS frame.
 
 The set shares a deterministic ceiling of 58,000,000 nodes, including a fixed
 startup warm-up and about 1.5 million nodes reserved. Three passes establish
@@ -42,8 +47,10 @@ node main.ts
 `/output`. The program reads each instance's `cube.txt` and writes its
 space-separated solution to `<output>/<instance>/solution.txt`.
 
-On the practice set, this solver scores **767,114**, above the house two-phase
+On the practice set, this solver scores **784,818**, above the house two-phase
 baseline score of **564,967**. All ten answers pass the official checker;
-two full runs produced byte-identical solutions.
+two full runs produced byte-identical solutions. This improves the previous
+767,114 score by 17,704, but does not reach the 800,000 target. See REPORT.md
+for per-cube results, single-core measurements, and unsuccessful experiments.
 
 MIT licensed; see [LICENSE](LICENSE).
